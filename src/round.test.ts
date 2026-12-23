@@ -43,14 +43,25 @@ test('a wrong pick scores 0, resets the streak and says which trait got through'
   expect(after.result).toMatchObject({ right: false, missed: before.deal.rival })
 })
 
-test('the result shows for 0.7 s, ignores more picks, then a new rival comes', () => {
+test('a right result shows for 0.7 s, ignores more picks, then a new rival comes', () => {
   const first = start(1)
-  const picked = pick(first, wrongSlot(first), 1000)
-  expect(pick(picked, rightSlot(first), 1100)).toEqual(picked)
+  const picked = pick(first, rightSlot(first), 1000)
+  expect(pick(picked, wrongSlot(first), 1100)).toEqual(picked)
   expect(tick(picked, 1699)).toEqual(picked)
   const next = tick(picked, 1700)
   expect(next).toMatchObject({ result: null, shownAt: 1700 })
   expect(next.deal.rival).not.toEqual(first.deal.rival)
+})
+
+test('a wrong pick or a timeout shows for 1.5 s, to leave time to read the reason', () => {
+  const first = start(1)
+  const wrong = pick(first, wrongSlot(first), 1000)
+  expect(pick(wrong, rightSlot(first), 2499)).toEqual(wrong)
+  expect(tick(wrong, 2500)).toMatchObject({ result: null, shownAt: 2500 })
+
+  const late = tick(first, 4000)
+  expect(tick(late, 5499)).toEqual(late)
+  expect(tick(late, 5500)).toMatchObject({ result: null, shownAt: 5500 })
 })
 
 test('a timeout scores 0 and resets the streak', () => {
@@ -106,9 +117,9 @@ test('counts what the score card needs', () => {
   let round = start(1)
   round = tick(pick(round, rightSlot(round), 1000), 1700)
   const second = round.deal.rival[0]!
-  round = tick(pick(round, wrongSlot(round), 1700 + 2000), 4400)
+  round = tick(pick(round, wrongSlot(round), 1700 + 2000), 5200)
   const third = round.deal.rival[0]!
-  round = tick(round, 4400 + 4000)
+  round = tick(round, 5200 + 4000)
   // The timeout counts as a miss, but not towards the average pick time.
   expect(round).toMatchObject({ right: 1, total: 3, bestStreak: 1, averagePick: 1500 })
   expect(round.misses).toEqual({ [second]: 1, [third]: 1 })

@@ -30,7 +30,7 @@ Each trait has exactly one tool. Shape alone must tell the traits apart, never c
 - There are always three heroes, and exactly one beats the rival.
 - In the pair phase each wrong hero stops exactly one of the two traits. So it always looks half right.
 - The same rival never appears twice in a row. The winning position is random.
-- After a pick, show the result for 0.7 s. If it was wrong, say why in one line: "Net stops flyers." The 90-second clock keeps running.
+- After a right pick, show the result for 0.7 s. After a wrong pick or a timeout, show it for 1.5 s. If the pick was wrong, say why in one line: "Net stops flyers." The 90-second clock keeps running.
 - When the clock reaches 0, the round ends, even during a pick.
 
 ## Score

@@ -1,7 +1,9 @@
 import { beats, deal, type Deal, type Phase, type Rival, type Trait } from './rules'
 
 export const ROUND_MS = 90_000
-const RESULT_MS = 700
+const RIGHT_RESULT_MS = 700
+/** Longer after a wrong pick or a timeout, to leave time to read the reason. */
+const MISS_RESULT_MS = 1500
 
 export type Slot = 0 | 1 | 2
 
@@ -113,7 +115,9 @@ function resolve(round: Round, slot: Slot | null, at: number): Round {
 export function tick(round: Round, now: number): Round {
   while (!round.over) {
     const { result } = round
-    const next = result ? result.at + RESULT_MS : round.shownAt + round.limit
+    const next = result
+      ? result.at + (result.right ? RIGHT_RESULT_MS : MISS_RESULT_MS)
+      : round.shownAt + round.limit
     if (Math.min(next, ROUND_MS) > now) break
     if (next >= ROUND_MS) round = { ...round, over: true }
     else if (result) round = { ...round, ...nextDeal(round.seed, next, round.deal.rival) }
