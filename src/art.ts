@@ -153,23 +153,27 @@ const TOOL: Record<Tool, string> = {
     `<path d="M46 8Q56 24 46 28Q36 24 46 8ZM28 24Q38 40 28 44Q18 40 28 24Z" fill="${PALE}"/></g>`,
 }
 
-/** Tall, square and upright with a blank visor: nothing like the squat rivals. */
+/** Tall and upright, chest out, feet planted wide, in a cape: nothing like the squat rivals. */
 const SOLDIER =
-  `<ellipse cy="88" rx="36" ry="6" fill="#000" fill-opacity="0.45"/>` +
+  `<ellipse cy="88" rx="46" ry="6" fill="#000" fill-opacity="0.45"/>` +
   `<g fill="${SUIT}" stroke="${INK}" stroke-width="4" stroke-linejoin="round">` +
-  '<path d="M-20 14H-3V86H-26Z"/><path d="M20 14H3V86H26Z"/>' +
-  '<path d="M-32 -46H32L20 20H-20Z"/><path d="M-17 -92H17V-60L9 -50H-9L-17 -60Z"/></g>' +
-  `<path d="M-17 -80H17V-69H-17Z" fill="${INK}"/><path d="M-11 -77H11V-73H-11Z" fill="${PALE}"/>`
+  '<path d="M-18 12H0L-14 76L-12 87H-44L-38 74Z"/><path d="M18 12H0L14 76L12 87H44L38 74Z"/>' +
+  '<path d="M-36 -46Q-20 -58 0 -54Q20 -58 36 -46L17 18H-17Z"/><path d="M-14 -96H14V-68L7 -56H-7L-14 -68Z"/></g>' +
+  `<path d="M-18 9H18V19H-18Z" fill="${INK}"/>` +
+  `<path d="M-15 -86L0 -80L15 -86V-74L0 -69L-15 -74Z" fill="${INK}"/><path d="M-11 -80L0 -76L11 -80V-77L0 -73L-11 -77Z" fill="${PALE}"/>`
 
-const arm = (from: number, to: number) =>
-  stroke(`M${from} -36L${to} 10`, 20, INK) + stroke(`M${from} -36L${to} 10`, 13, SUIT)
+/** Darker than the suit, so the tools still stand out most. */
+const CAPE = `<path d="M-30 -50H30L46 66Q32 58 22 68Q10 58 0 66Q-10 58 -22 68Q-32 58 -46 66Z" fill="#4b515d" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`
+
+const arm = (d: string) => stroke(d, 21, INK) + stroke(d, 14, SUIT)
 
 export function heroArt(hero: Hero): string {
   const [first, second] = hero
   const body = second
-    ? `${arm(-26, -50)}${arm(26, 50)}${SOLDIER}` +
-      `<g transform="translate(-55 8) scale(-0.86 0.86)">${TOOL[first!]}</g><g transform="translate(55 8) scale(0.86)">${TOOL[second]}</g>`
-    : `<g transform="translate(-58 0)">${arm(-26, -30)}${arm(26, 60)}${SOLDIER}</g>` +
-      `<g transform="translate(36 4) scale(1.2)">${TOOL[first!]}</g>`
+    ? `${CAPE}${arm('M-30 -40L-56 -4')}${arm('M30 -40L56 -4')}${SOLDIER}` +
+      `<g transform="translate(-55 0) scale(-0.86 0.86)">${TOOL[first!]}</g><g transform="translate(55 0) scale(0.86)">${TOOL[second]}</g>`
+    : // One fist on the hip, the other arm holding the tool out.
+      `<g transform="translate(-48 0)">${CAPE}${arm('M30 -40L62 0')}${arm('M-29 -39L-40 -12L-18 8')}${SOLDIER}</g>` +
+      `<g transform="translate(38 0) scale(1.2)">${TOOL[first!]}</g>`
   return svg(`Hero: ${hero.join(' and ')}`, body)
 }

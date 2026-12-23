@@ -1,6 +1,6 @@
 import { beats, deal, type Deal, type Phase, type Rival, type Trait } from './rules'
 
-const ROUND_MS = 90_000
+export const ROUND_MS = 90_000
 const RESULT_MS = 700
 
 export type Slot = 0 | 1 | 2
@@ -76,6 +76,10 @@ export function start(seed: number): Round {
   }
 }
 
+export function multiplierFor(streak: number): number {
+  return Math.min(4, 1 + Math.floor(streak / 5))
+}
+
 /** Scores a pick, or a timeout when `slot` is null. */
 function resolve(round: Round, slot: Slot | null, at: number): Round {
   const hero = slot === null ? [] : round.deal.heroes[slot]!
@@ -84,8 +88,7 @@ function resolve(round: Round, slot: Slot | null, at: number): Round {
   const took = at - round.shownAt
 
   const streak = right ? round.streak + 1 : 0
-  const multiplier = Math.min(4, 1 + Math.floor(streak / 5))
-  const points = right ? (100 + Math.round(50 * (1 - took / round.limit))) * multiplier : 0
+  const points = right ? (100 + Math.round(50 * (1 - took / round.limit))) * multiplierFor(streak) : 0
 
   const misses = { ...round.misses }
   for (const trait of missed) misses[trait] = (misses[trait] ?? 0) + 1
