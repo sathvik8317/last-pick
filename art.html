@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Last Pick: art sheet</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #20232a; color: #f2efe6; font: 16px system-ui, sans-serif; }
+      h2 { margin: 32px 0 8px; font-size: 20px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+      .grey { filter: grayscale(1); }
+      figure { width: var(--size); margin: 0; }
+      figure svg { display: block; width: 100%; }
+      figcaption { text-align: center; font-size: 12px; }
+      button { min-height: 44px; padding: 0 16px; border: 1px solid #8b929e; border-radius: 8px; background: none; color: inherit; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>Last Pick: art sheet</h1>
+    <div id="sounds" class="row"></div>
+    <main></main>
+    <script type="module" src="/src/sheet.ts"></script>
+  </body>
+</html>
