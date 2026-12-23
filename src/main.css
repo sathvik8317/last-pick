@@ -22,7 +22,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-h1, h2, p, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2, p, ol, ul, dl, dd { margin: 0; padding: 0; }
 svg { display: block; }
 button, input { color: inherit; font: inherit; }
 button { cursor: pointer; }
@@ -34,8 +34,8 @@ button { cursor: pointer; }
 .main { border: 0; background: var(--accent); color: #15171c; }
 .plain { border: 2px solid var(--dim); background: none; }
 
-/* Idle and score card */
-.idle, .card {
+/* Idle, how to play and score card */
+.idle, .how, .card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,6 +60,13 @@ button { cursor: pointer; }
 .top li span:nth-child(2) { overflow: hidden; text-align: left; font-weight: 700; }
 .top .latest { background: var(--text); color: #15171c; }
 .top .latest span:first-child { color: inherit; }
+
+.how h1 { font-size: clamp(40px, 8dvh, 88px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.how > p { font-size: clamp(18px, 2.6dvh, 28px); text-wrap: balance; }
+.how .main, .how .plain { font-size: clamp(22px, 3dvh, 32px); }
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 30%)), 1fr)); gap: clamp(8px, 1.8dvh, 20px); width: 100%; max-width: 1680px; list-style: none; font-size: clamp(18px, 2.6dvh, 28px); font-weight: 700; }
+.pairs li { display: grid; grid-template-columns: 1fr minmax(min-content, 1fr) 1fr; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: var(--panel); }
+.pairs svg { width: 100%; max-height: 22dvh; }
 
 .card .score { font-size: clamp(64px, 13dvh, 130px); font-weight: 900; line-height: 1; }
 .card dl { display: grid; grid-template-columns: auto auto; gap: 6px 20px; font-size: clamp(18px, 2.6dvh, 28px); }

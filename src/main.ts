@@ -6,9 +6,10 @@ import { beats, TOOL_FOR, type Hero, type Trait } from './rules'
 import { play, toggleSound, unlock } from './sound'
 
 const DEMO_AFTER_MS = 20_000
+/** How long the score card and How to play stay up with no input. */
 const CARD_MS = 30_000
 const CONFIRM_MS = 5000
-/** Stops a double tap on "Tap to play" from also picking a hero. */
+/** Stops the second tap of a double tap from also acting on the screen it opened. */
 const START_GUARD_MS = 300
 /** Stops a late pick from pressing a button on the score card. */
 const CARD_GUARD_MS = 700
@@ -27,12 +28,13 @@ const NO_KEY = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock|Tab|F\d+)$/
 const find = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1)
 const names = (hero: Hero) => hero.map(capital).join(' + ')
+const stops = (trait: Trait) => `${capital(TOOL_FOR[trait])} stops ${RIVALS[trait]}`
 
 const app = find('#app')
 
-let screen: 'idle' | 'demo' | 'play' | 'card' = 'idle'
+let screen: 'idle' | 'how' | 'demo' | 'play' | 'card' = 'idle'
 let shownAt = 0
-/** The last input on the idle screen or score card, which puts off leaving it. */
+/** The last input on the idle screen, How to play or score card, which puts off leaving it. */
 let touchedAt = 0
 /** When Shift+R was first pressed, while it waits for the second press. */
 let clearAskedAt: number | null = null
@@ -58,6 +60,7 @@ function showIdle(list: Entry[] = load(), latest?: Entry): void {
       <p>Pick the hero that stops the rival.</p>
       <div class="example">${rivalArt(['flying'])}<span>Net stops<br>flyers</span>${heroArt(['net'])}</div>
       <button class="main">Tap to play</button>
+      <button class="plain" data-how>How to play</button>
       <h2>Top 10</h2>
       <ol class="top"></ol>
       <p class="hint" role="status">${HINT}</p>
@@ -82,6 +85,24 @@ function askToClear(): void {
   if (screen === 'demo') showIdle()
   clearAskedAt = touchedAt = performance.now()
   find('.hint').textContent = 'Press Shift+R again to clear the top 10'
+}
+
+// How to play
+
+function showHow(): void {
+  const pairs = (Object.keys(TOOL_FOR) as Trait[]).map(
+    (trait) => `<li>${rivalArt([trait])}<span>${stops(trait)}</span>${heroArt([TOOL_FOR[trait]])}</li>`,
+  )
+  show(
+    'how',
+    `<section class="how">
+      <h1>How to play</h1>
+      <p>A rival appears. Pick the hero with the right tool before the time runs out.</p>
+      <ul class="pairs">${pairs.join('')}</ul>
+      <p>In the last 30 seconds each rival has two strengths. Pick the hero that stops both.</p>
+      <div class="actions"><button class="main" data-start>Tap to play</button><button class="plain" data-back>Back</button></div>
+    </section>`,
+  )
 }
 
 // Play
@@ -134,7 +155,7 @@ function drawResult(): void {
   find('.message').textContent =
     right ? `Right! +${points}`
     : slot === null ? `Too slow! ${names(winner)} stops it.`
-    : missed.map((trait) => `${capital(TOOL_FOR[trait])} stops ${RIVALS[trait]}.`).join(' ')
+    : missed.map((trait) => `${stops(trait)}.`).join(' ')
   deal.heroes.forEach((hero, i) => {
     find(`[data-slot="${i}"]`).classList.add(hero === winner ? 'right' : i === slot ? 'wrong' : 'out')
   })
@@ -229,8 +250,13 @@ function startRound(): void {
 document.addEventListener('click', (event) => {
   const target = event.target as Element
   const age = performance.now() - shownAt
-  if (screen === 'idle' || screen === 'demo') startRound()
-  else if (screen === 'play') {
+  if ((screen === 'idle' || screen === 'how') && age < START_GUARD_MS) return
+  if (target.closest('[data-how]')) showHow()
+  else if (screen === 'idle' || screen === 'demo') startRound()
+  else if (screen === 'how') {
+    if (target.closest('[data-start]')) startRound()
+    else if (target.closest('[data-back]')) showIdle()
+  } else if (screen === 'play') {
     const slot = target.closest<HTMLElement>('[data-slot]')?.dataset.slot
     if (slot && age > START_GUARD_MS) update(pick(round, Number(slot) as Slot, age))
   } else if (age < CARD_GUARD_MS) event.preventDefault()
@@ -245,7 +271,11 @@ document.addEventListener('keydown', (event) => {
   if (key.toUpperCase() === 'M') {
     find('#mute').hidden = toggleSound()
     touchedAt = performance.now()
+  } else if (screen === 'how') {
+    if (key === 'Escape') showIdle()
   } else if (screen === 'idle' || screen === 'demo') {
+    // The browser turns these into a click on the button.
+    if ((key === 'Enter' || key === ' ') && (target as Element).closest('[data-how]')) return
     event.preventDefault() // Or Enter would also press a focused button.
     if (event.shiftKey && key.toUpperCase() === 'R') askToClear()
     else startRound()
@@ -261,6 +291,13 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
+// Reading How to play by scrolling or with Tab also counts as input.
+for (const type of ['pointerdown', 'keydown', 'scroll']) {
+  document.addEventListener(type, () => {
+    if (screen === 'how') touchedAt = performance.now()
+  })
+}
+
 function frame(): void {
   const now = performance.now()
   if (screen === 'idle') {
@@ -269,7 +306,7 @@ function frame(): void {
       find('.hint').textContent = HINT
     }
     if (now - touchedAt > DEMO_AFTER_MS) begin('demo')
-  } else if (screen === 'card') {
+  } else if (screen === 'card' || screen === 'how') {
     if (now - touchedAt > CARD_MS) showIdle()
   } else {
     const time = now - shownAt

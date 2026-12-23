@@ -41,9 +41,10 @@ Each trait has exactly one tool. Shape alone must tell the traits apart, never c
 
 ## Screens
 
-1. **Idle:** the title, "Tap to play", the top 10. After 20 s it plays a demo by itself. Any tap or key starts a round.
-2. **Play:** rival large at the top, three hero buttons below, round clock, pick timer, score, streak.
-3. **Score card:** score, right picks out of total, best streak, average pick time, the trait missed most. Three-letter name entry if it is a top-10 score. Back to idle after 30 s.
+1. **Idle:** the title, "Tap to play", "How to play", the top 10. After 20 s it plays a demo by itself. Any tap or key starts a round, except on "How to play".
+2. **How to play:** the rule in one line, all six pairs with their pictures, the two-strength rule, "Tap to play" and "Back". Escape also goes back. Any other tap or key does nothing. Back to idle after 30 s with no input.
+3. **Play:** rival large at the top, three hero buttons below, round clock, pick timer, score, streak.
+4. **Score card:** score, right picks out of total, best streak, average pick time, the trait missed most. Three-letter name entry if it is a top-10 score. Back to idle after 30 s.
 
 Input: tap, click, or keys 1, 2 and 3. Enter starts. M turns sound off.
 
