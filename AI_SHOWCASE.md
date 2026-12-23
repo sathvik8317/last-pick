@@ -27,12 +27,16 @@ A new session per job kept each one short, and Air kept the old ones in the proj
 
 **My own bad score.** All the tests passed, and then I played: 11 right out of 28. The line that teaches you, such as "Lamp stops hiders", was gone in 0.7 seconds. No test could have told me that. It now stays for 1.5 seconds after a miss.
 
+## A second opinion from WebStorm
+
+After the sessions I ran WebStorm's Inspect Code on the whole project. It found no TypeScript problems and 10 in the CSS. Checking each one against the code left one worth fixing, a redundant `%`. The other nine were false alarms: the page sets a size, and the game adds classes, only while running. Deleting those "unused" styles would have removed things like the border on the right answer.
+
 ## What I decided, and what the agent did
 
 - **Me:** the idea, the pair phase, the look of two clearly different teams, faces for the rivals, tool names under the heroes, and the timing change.
 - **Agent:** the code, the tests, the drawings, the sounds, and the scripted play tests.
 
-I also used Claude Code outside WebStorm to write the spec, put the game online and check the live site.
+I also used Claude Code outside WebStorm to write the spec, put the game online, check the live site and sort through the inspection results.
 
 ## What I would tell another team
 
