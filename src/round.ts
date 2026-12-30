@@ -1,9 +1,10 @@
 import { beats, deal, type Deal, type Phase, type Rival, type Trait } from './rules'
 
-export const ROUND_MS = 90_000
-const RIGHT_RESULT_MS = 700
+/** Picking time only: the clock is paused while a result shows. */
+export const ROUND_MS = 60_000
+const RIGHT_RESULT_MS = 1000
 /** Longer after a wrong pick or a timeout, to leave time to read the reason. */
-const MISS_RESULT_MS = 1500
+const MISS_RESULT_MS = 2000
 
 export type Slot = 0 | 1 | 2
 
@@ -23,6 +24,8 @@ export type Round = {
   seed: number
   deal: Deal
   shownAt: number
+  /** Time spent showing earlier results, when the clock was paused. */
+  paused: number
   /** How long this pick may take. */
   limit: number
   /** Set while the result of a pick is showing. */
@@ -40,18 +43,18 @@ export type Round = {
   misses: Partial<Record<Trait, number>>
 }
 
-function phaseAt(time: number): Phase {
-  return time < 30_000 ? 1 : time < 60_000 ? 2 : 3
+function phaseAt(clock: number): Phase {
+  return clock < 20_000 ? 1 : clock < 40_000 ? 2 : 3
 }
 
-function limitAt(time: number): number {
-  const phase = phaseAt(time)
+function limitAt(clock: number): number {
+  const phase = phaseAt(clock)
   if (phase === 1) return 4000
   if (phase === 2) return 3000
-  return 5000 - (1000 * (time - 60_000)) / 30_000
+  return 5000 - (1000 * (clock - 40_000)) / 20_000
 }
 
-function nextDeal(seed: number, time: number, last: Rival | null) {
+function nextDeal(seed: number, time: number, paused: number, last: Rival | null) {
   // mulberry32: a small generator, so a seed always gives the same round.
   const random = () => {
     seed = (seed + 0x6d2b79f5) | 0
@@ -59,13 +62,13 @@ function nextDeal(seed: number, time: number, last: Rival | null) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const dealt = deal(random, phaseAt(time), last)
-  return { seed, deal: dealt, shownAt: time, limit: limitAt(time), result: null }
+  const dealt = deal(random, phaseAt(time - paused), last)
+  return { seed, deal: dealt, shownAt: time, paused, limit: limitAt(time - paused), result: null }
 }
 
 export function start(seed: number): Round {
   return {
-    ...nextDeal(seed, 0, null),
+    ...nextDeal(seed, 0, 0, null),
     over: false,
     score: 0,
     streak: 0,
@@ -76,6 +79,11 @@ export function start(seed: number): Round {
     averagePick: 0,
     misses: {},
   }
+}
+
+/** The picking time used up by `now`. */
+export function clock(round: Round, now: number): number {
+  return (round.result?.at ?? now) - round.paused
 }
 
 export function multiplierFor(streak: number): number {
@@ -114,14 +122,18 @@ function resolve(round: Round, slot: Slot | null, at: number): Round {
 /** Moves the round on to `now`: timeouts, the next rival, and the end of the round. */
 export function tick(round: Round, now: number): Round {
   while (!round.over) {
-    const { result } = round
-    const next = result
-      ? result.at + (result.right ? RIGHT_RESULT_MS : MISS_RESULT_MS)
-      : round.shownAt + round.limit
-    if (Math.min(next, ROUND_MS) > now) break
-    if (next >= ROUND_MS) round = { ...round, over: true }
-    else if (result) round = { ...round, ...nextDeal(round.seed, next, round.deal.rival) }
-    else round = resolve(round, null, next)
+    const { result, seed, deal, paused } = round
+    if (result) {
+      const length = result.right ? RIGHT_RESULT_MS : MISS_RESULT_MS
+      const next = result.at + length
+      if (next > now) break
+      round = { ...round, ...nextDeal(seed, next, paused + length, deal.rival) }
+    } else {
+      const late = round.shownAt + round.limit
+      const end = ROUND_MS + paused
+      if (Math.min(late, end) > now) break
+      round = late < end ? resolve(round, null, late) : { ...round, over: true }
+    }
   }
   return round
 }

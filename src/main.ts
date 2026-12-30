@@ -1,7 +1,7 @@
 import './main.css'
 import { heroArt, rivalArt } from './art'
 import { add, clear, load, type Entry } from './board'
-import { multiplierFor, pick, ROUND_MS, start, tick, type Round, type Slot } from './round'
+import { clock, multiplierFor, pick, ROUND_MS, start, tick, type Round, type Slot } from './round'
 import { beats, TOOL_FOR, type Hero, type Trait } from './rules'
 import { play, toggleSound, unlock } from './sound'
 
@@ -99,8 +99,8 @@ function showHow(): void {
       <h1>How to play</h1>
       <p>A rival appears. Pick the hero with the right tool before the time runs out.</p>
       <ul class="pairs">${pairs.join('')}</ul>
-      <p>From 30 seconds, heroes carry two tools. Only one matters until the last 30 seconds.</p>
-      <p>In the last 30 seconds each rival has two strengths. Pick the hero that stops both.</p>
+      <p>After 20 seconds, heroes carry two tools. Only one matters until the last 20 seconds.</p>
+      <p>In the last 20 seconds each rival has two strengths. Pick the hero that stops both.</p>
       <div class="actions"><button class="main" data-start>Tap to play</button><button class="plain" data-back>Back</button></div>
     </section>`,
   )
@@ -166,7 +166,7 @@ function drawResult(): void {
 function drawTimers(now: number): void {
   const left = 1 - ((round.result?.at ?? now) - round.shownAt) / round.limit
   find('.bar div').style.transform = `scaleX(${Math.max(0, Math.min(1, left))})`
-  find('#clock').textContent = String(Math.ceil(Math.max(0, ROUND_MS - now) / 1000))
+  find('#clock').textContent = String(Math.ceil(Math.max(0, ROUND_MS - clock(round, now)) / 1000))
 }
 
 /** Shows what changed between the last state of the round and this one. */

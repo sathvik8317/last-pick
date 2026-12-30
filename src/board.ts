@@ -1,6 +1,7 @@
 export type Entry = { name: string; score: number }
 
-const KEY = 'last-pick.top10'
+/** A new key: scores from the old 90-second round do not compare. */
+const KEY = 'last-pick.top10.v2'
 
 function isEntry(value: unknown): value is Entry {
   const entry = value as Entry | null
