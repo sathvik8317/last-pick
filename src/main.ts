@@ -99,6 +99,7 @@ function showHow(): void {
       <h1>How to play</h1>
       <p>A rival appears. Pick the hero with the right tool before the time runs out.</p>
       <ul class="pairs">${pairs.join('')}</ul>
+      <p>From 30 seconds, heroes carry two tools. Only one matters until the last 30 seconds.</p>
       <p>In the last 30 seconds each rival has two strengths. Pick the hero that stops both.</p>
       <div class="actions"><button class="main" data-start>Tap to play</button><button class="plain" data-back>Back</button></div>
     </section>`,
