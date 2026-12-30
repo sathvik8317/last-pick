@@ -61,10 +61,20 @@ const WING_BONES = 'M58 -64L80 -10M58 -64L64 6'
 const FLAMES =
   'M-50 18Q-76 -18 -56 -54Q-50 -38 -38 -38Q-46 -70 -16 -94Q-16 -70 0 -62Q4 -78 24 -86Q18 -62 38 -40Q50 -44 54 -62Q76 -20 50 18Q0 50 -50 18Z'
 
-/** One rival, standing at the bottom of a box from -100 to 100. */
-function creature(rival: Rival): string {
-  const has = (trait: Trait) => rival.includes(trait)
-  const lead = FACE_ORDER.find(has)!
+const SHIELD_EDGE = `fill="#c3cbc6" stroke="${INK}" stroke-width="5" stroke-linejoin="round"`
+
+/** The shield after the drill has been through it. */
+export const BROKEN_SHIELD =
+  `<g class="p-left"><path d="M-46 4Q-20 6 0 -1L-7 18L6 34L0 66Q-42 50 -46 24Z" ${SHIELD_EDGE}/></g>` +
+  `<g class="p-right"><path d="M46 4Q20 6 0 -1L-7 18L6 34L0 66Q42 50 46 24Z" ${SHIELD_EDGE}/></g>`
+
+/**
+ * One rival, standing at the bottom of a box from -100 to 100. `lit` shows a hidden one
+ * under the lamp. The `p-` classes are the parts that action.ts moves.
+ */
+function creature(rival: Rival, lit: boolean): string {
+  const has = (trait: Trait) => rival.includes(trait) && !(lit && trait === 'hidden')
+  const lead = FACE_ORDER.find((trait) => rival.includes(trait))!
   const skin = has('hidden')
     ? `fill="${COLOUR.hidden}" fill-opacity="0.14" stroke="${PALE}" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"`
     : `fill="${COLOUR[lead]}" stroke="${INK}" stroke-width="4"`
@@ -73,19 +83,19 @@ function creature(rival: Rival): string {
 
   const parts = [
     has('burning') &&
-      `<g class="art-flicker"><path d="${FLAMES}" fill="#c9713a"/><path d="M-34 0Q-44 -30 -14 -66Q-10 -50 4 -46Q14 -52 20 -62Q24 -42 34 -26Q46 -4 24 10Q0 24 -24 10Q-32 6 -34 0Z" fill="#ecc98a"/></g>`,
+      `<g class="p-flames"><g class="art-flicker"><path d="${FLAMES}" fill="#c9713a"/><path d="M-34 0Q-44 -30 -14 -66Q-10 -50 4 -46Q14 -52 20 -62Q24 -42 34 -26Q46 -4 24 10Q0 24 -24 10Q-32 6 -34 0Z" fill="#ecc98a"/></g></g>`,
     has('charging') &&
       `<g class="art-rush" stroke="${PALE}" stroke-width="7" stroke-linecap="round"><path d="M64 10H88M62 27H80M60 44H86"/></g>`,
-    has('flying') && `${wing}<g transform="scale(-1 1)">${wing}</g>`,
+    has('flying') && `<g class="p-wings">${wing}<g transform="scale(-1 1)">${wing}</g></g>`,
     `<path d="${BODY}" ${skin} stroke-linejoin="round"/>`,
     FACE[lead],
     has('charging') &&
       `<path d="M-15 -26Q-22 -62 -56 -80Q-6 -82 15 -28Q0 -18 -15 -26Z" fill="${PALE}" stroke="${INK}" stroke-width="4"/>` +
         line('M-21 -46L0 -54M-31 -61L-14 -70', 4),
     has('shielded') &&
-      `<path d="M-46 4Q-20 6 0 -1Q20 6 46 4V24Q42 50 0 66Q-42 50 -46 24Z" fill="#c3cbc6" stroke="${INK}" stroke-width="5"/>` +
+      `<g class="p-shield"><path d="M-46 4Q-20 6 0 -1Q20 6 46 4V24Q42 50 0 66Q-42 50 -46 24Z" ${SHIELD_EDGE}/>` +
         `<path d="M-36 13Q-16 14 0 9Q16 14 36 13V24Q32 43 0 55Q-32 43 -36 24Z" fill="none" stroke="${INK}" stroke-width="4"/>` +
-        `<circle cy="29" r="9" fill="${INK}"/>`,
+        `<circle cy="29" r="9" fill="${INK}"/></g>`,
   ].filter(Boolean)
 
   const lean = has('charging') ? ' rotate(-10)' : ''
@@ -104,13 +114,13 @@ const SWARM = [
 const svg = (label: string, inside: string) =>
   `<svg viewBox="-100 -100 200 200" role="img" aria-label="${label}">${inside}</svg>`
 
-export function rivalArt(rival: Rival): string {
+export function rivalArt(rival: Rival, lit = false): string {
   const copies = rival.includes('swarm')
     ? SWARM.map(
         ([x, y, size], i) =>
-          `<g transform="translate(${x} ${y}) scale(${size})"><g class="art-bob" style="animation-delay:${-i * 0.23}s">${creature(rival)}</g></g>`,
+          `<g transform="translate(${x} ${y}) scale(${size})"><g class="p-copy"><g class="art-bob" style="animation-delay:${-i * 0.23}s">${creature(rival, lit)}</g></g></g>`,
       ).join('')
-    : creature(rival)
+    : creature(rival, lit)
   return svg(`Rival: ${rival.join(' and ')}`, copies)
 }
 
@@ -177,3 +187,26 @@ export function heroArt(hero: Hero): string {
       `<g transform="translate(38 0) scale(1.2)">${TOOL[first!]}</g>`
   return svg(`Hero: ${hero.join(' and ')}`, body)
 }
+
+const DROP = 'M0 -20Q16 2 0 14Q-16 2 0 -20Z'
+
+/** What leaves the hero's hands. The net and the water look different once they are in the air. */
+const THROWN: Partial<Record<Tool, string>> = {
+  net:
+    stroke('M-44 -10Q-40 -46 0 -46Q40 -46 44 -10L36 40Q0 52 -36 40ZM-22 -40Q-26 0 -18 45M0 -46V48M22 -40Q26 0 18 45M-43 -14Q0 -4 43 -14M-40 14Q0 24 40 14', 4) +
+    `<g fill="${PALE}"><circle cx="-36" cy="40" r="6"/><circle cx="0" cy="48" r="6"/><circle cx="36" cy="40" r="6"/></g>`,
+  hose:
+    `<g fill="#9cc4de" stroke="${INK}" stroke-width="3">` +
+    [[0, 0, 1.5], [-28, -18, 0.9], [28, -14, 1], [-22, 24, 1], [24, 26, 0.8]].map(
+      ([x, y, size]) => `<path transform="translate(${x} ${y}) scale(${size})" d="${DROP}"/>`,
+    ).join('') + '</g>',
+}
+
+export function thrownArt(tool: Tool): string {
+  return `<svg viewBox="-55 -55 110 110" aria-hidden="true">${THROWN[tool] ?? TOOL[tool]}</svg>`
+}
+
+/** Three puffs: steam, dust or a crash, depending on where it is used. */
+export const PUFF =
+  `<svg viewBox="-55 -55 110 110" aria-hidden="true"><g fill="${PALE}" fill-opacity="0.8">` +
+  '<circle cx="-24" cy="8" r="20"/><circle cx="4" cy="-14" r="26"/><circle cx="28" cy="12" r="18"/></g></svg>'

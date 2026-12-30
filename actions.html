@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Last Pick: action sheet</title>
+    <style>
+      body { padding: 8px; }
+      .row { display: flex; gap: 6px; margin-bottom: 6px; }
+      .row > p { width: 90px; font-size: 13px; }
+      .row .play { width: 200px; height: 250px; margin: 0; padding: 4px; grid-template-rows: minmax(0, 1fr) auto; background: #1b1e24; }
+      .row .hero svg { height: 52px; }
+      nav { display: flex; gap: 16px; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <nav></nav>
+    <main></main>
+    <script type="module" src="/src/action-sheet.ts"></script>
+  </body>
+</html>

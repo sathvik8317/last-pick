@@ -36,4 +36,4 @@ npm test
 npm run build && npx wrangler pages deploy --branch main
 ```
 
-Built in WebStorm, with coding agents running in JetBrains Air.
+Built in WebStorm, with coding agents running in JetBrains Air. The fight animations, tool sounds and 60-second clock came later, made with Claude Code outside WebStorm.

@@ -31,6 +31,7 @@ document.querySelector('main')!.innerHTML =
 const sounds: [string, Sound, number][] = [
   ['Start', 'start', 1], ['Right x1', 'right', 1], ['Right x2', 'right', 2], ['Right x3', 'right', 3],
   ['Right x4', 'right', 4], ['Wrong', 'wrong', 1], ['Too slow', 'late', 1], ['Round over', 'over', 1],
+  ...tools.map((tool): [string, Sound, number] => [tool, tool, 1]),
 ]
 for (const [name, sound, multiplier] of sounds) {
   const button = document.createElement('button')

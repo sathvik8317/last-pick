@@ -1,4 +1,5 @@
 import './main.css'
+import { approach, clearAction, playAction, type Use } from './action'
 import { heroArt, rivalArt } from './art'
 import { add, clear, load, type Entry } from './board'
 import { clock, multiplierFor, pick, ROUND_MS, start, tick, type Round, type Slot } from './round'
@@ -131,8 +132,10 @@ function begin(next: 'play' | 'demo'): void {
 
 function drawDeal(): void {
   const { rival, heroes } = round.deal
+  clearAction(find('.play'))
   find('.play').classList.add('playing')
-  find('.rival').innerHTML = rivalArt(rival)
+  find('.play').classList.remove('missed')
+  find('.rival').innerHTML = `<div class="near">${rivalArt(rival)}</div>`
   find('.message').textContent = rival.length > 1 ? 'Stop both!' : 'Who stops it?'
   heroes.forEach((hero, slot) => {
     const button = find(`[data-slot="${slot}"]`)
@@ -148,7 +151,8 @@ function drawScore(): void {
   find('#streak').textContent = multiplier > 1 ? `${round.streak} (x${multiplier})` : String(round.streak)
 }
 
-function drawResult(): void {
+/** Returns the tools used, for the sounds. */
+function drawResult(): Use[] {
   const { deal, result } = round
   const { slot, right, points, missed } = result!
   const winner = deal.heroes.find((hero) => beats(hero, deal.rival))!
@@ -161,10 +165,13 @@ function drawResult(): void {
     find(`[data-slot="${i}"]`).classList.add(hero === winner ? 'right' : i === slot ? 'wrong' : 'out')
   })
   drawScore()
+  find('.play').classList.toggle('missed', !right)
+  return playAction(find('.play'), deal, result!)
 }
 
 function drawTimers(now: number): void {
   const left = 1 - ((round.result?.at ?? now) - round.shownAt) / round.limit
+  approach(find('.play'), Math.max(0, Math.min(1, 1 - left)))
   find('.bar div').style.transform = `scaleX(${Math.max(0, Math.min(1, left))})`
   find('#clock').textContent = String(Math.ceil(Math.max(0, ROUND_MS - clock(round, now)) / 1000))
 }
@@ -181,9 +188,11 @@ function update(next: Round): void {
   }
   if (next.deal !== last.deal) drawDeal()
   if (next.result && next.result !== last.result) {
-    drawResult()
+    const uses = drawResult()
+    if (silent) return
     const { right, slot } = next.result
-    if (!silent) play(right ? 'right' : slot === null ? 'late' : 'wrong', multiplierFor(next.streak))
+    for (const { tool, at } of uses) play(tool, 1, at)
+    play(right ? 'right' : slot === null ? 'late' : 'wrong', multiplierFor(next.streak), uses.at(-1)?.hit)
   }
 }
 
