@@ -25,9 +25,9 @@ The clock counts picking time only. It pauses while a result plays, so a full ro
 
 | Time | Rival | Heroes | Time to pick |
 |---|---|---|---|
-| 0-20 s | 1 trait | 1 tool each | 4 s |
-| 20-40 s | 1 trait | 2 tools each | 3 s |
-| 40-60 s | a pair, 2 traits | 2 tools each | 5 s, falling to 4 s |
+| 0-20 s | 1 trait | 1 tool each | 6 s |
+| 20-40 s | 1 trait | 2 tools each | 5 s |
+| 40-60 s | a pair, 2 traits | 2 tools each | 7 s, falling to 6 s |
 
 - There are always three heroes, and exactly one beats the rival.
 - In the pair phase each wrong hero stops exactly one of the two traits. So it always looks half right.
@@ -35,7 +35,7 @@ The clock counts picking time only. It pauses while a result plays, so a full ro
 - After a right pick, the action plays for 1 s. After a wrong pick or a timeout, it plays for 2 s. The clock is paused, and picks are ignored.
 - If the pick was wrong, also say why in one line: "Net stops flyers."
 - When the clock reaches 0, the round ends, even during a pick. A pick made before 0 always plays its action to the end.
-- A wrong pick costs the streak and nothing else. There are no lives.
+- A wrong pick costs one multiplier level and nothing else. There are no lives.
 
 ## Action
 
@@ -79,7 +79,7 @@ So there are 6 tool actions and 6 ways past, not 36 animations.
 
 - Right: 100, plus up to 50 for speed (50 at once, 0 at the last moment), times the streak multiplier.
 - The multiplier is x1, then x2 at 5 in a row, x3 at 10, x4 at 15 and above.
-- Wrong or too slow: 0 points, and the streak resets.
+- Wrong or too slow: 0 points, and the multiplier drops one level: a streak of 15 or more goes to 10, 10-14 to 5, below 10 to 0.
 
 ## Screens
 
@@ -121,7 +121,7 @@ Test through these functions only: `beats`, `deal`, `start`, `pick`, `tick`, and
 
 1. Over 10,000 deals in each phase, exactly one hero beats the rival. In the pair phase each wrong hero stops exactly one trait.
 2. The same seed and picks give the same round.
-3. The pick at 60 s of picking time is refused. A timeout resets the streak. The clock does not move while a result plays.
+3. The pick at 60 s of picking time is refused. A timeout costs the streak the same as a wrong pick. The clock does not move while a result plays.
 4. Known scores: an instant first pick is 150. The fifth right pick in a row, made instantly, is 300.
 5. Scores saved before the clock changed do not appear in the top 10.
 6. The top 10 keeps order, drops the 11th, and survives damaged storage.

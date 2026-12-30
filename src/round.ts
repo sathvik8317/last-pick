@@ -49,9 +49,9 @@ function phaseAt(clock: number): Phase {
 
 function limitAt(clock: number): number {
   const phase = phaseAt(clock)
-  if (phase === 1) return 4000
-  if (phase === 2) return 3000
-  return 5000 - (1000 * (clock - 40_000)) / 20_000
+  if (phase === 1) return 6000
+  if (phase === 2) return 5000
+  return 7000 - (1000 * (clock - 40_000)) / 20_000
 }
 
 function nextDeal(seed: number, time: number, paused: number, last: Rival | null) {
@@ -90,6 +90,11 @@ export function multiplierFor(streak: number): number {
   return Math.min(4, 1 + Math.floor(streak / 5))
 }
 
+/** A miss costs one multiplier level, so one mistake does not undo a good round. */
+function streakAfterMiss(streak: number): number {
+  return Math.max(0, 5 * (multiplierFor(streak) - 2))
+}
+
 /** Scores a pick, or a timeout when `slot` is null. */
 function resolve(round: Round, slot: Slot | null, at: number): Round {
   const hero = slot === null ? [] : round.deal.heroes[slot]!
@@ -97,7 +102,7 @@ function resolve(round: Round, slot: Slot | null, at: number): Round {
   const right = missed.length === 0
   const took = at - round.shownAt
 
-  const streak = right ? round.streak + 1 : 0
+  const streak = right ? round.streak + 1 : streakAfterMiss(round.streak)
   const points = right ? (100 + Math.round(50 * (1 - took / round.limit))) * multiplierFor(streak) : 0
 
   const misses = { ...round.misses }

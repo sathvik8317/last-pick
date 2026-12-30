@@ -23,10 +23,10 @@ test('an instant first pick scores 150', () => {
   expect(pick(round, rightSlot(round), 0).score).toBe(150)
 })
 
-test('the speed bonus falls to 0 over the 4 s timer', () => {
+test('the speed bonus falls to 0 over the 6 s timer', () => {
   const round = start(1)
-  expect(pick(round, rightSlot(round), 2000).score).toBe(125)
-  expect(pick(round, rightSlot(round), 3999).score).toBe(100)
+  expect(pick(round, rightSlot(round), 3000).score).toBe(125)
+  expect(pick(round, rightSlot(round), 5999).score).toBe(100)
 })
 
 test('the multiplier is x2 at 5 in a row, x3 at 10, x4 from 15', () => {
@@ -37,11 +37,19 @@ test('the multiplier is x2 at 5 in a row, x3 at 10, x4 from 15', () => {
   expect([3, 4, 8, 9, 13, 14, 20].map(gain)).toEqual([150, 300, 300, 450, 450, 600, 600])
 })
 
-test('a wrong pick scores 0, resets the streak and says which trait got through', () => {
+test('a wrong pick scores 0, breaks the streak and says which trait got through', () => {
   const before = winStreak(start(1), 5)
   const after = pick(before, wrongSlot(before), before.shownAt)
   expect(after).toMatchObject({ score: before.score, streak: 0, bestStreak: 5 })
   expect(after.result).toMatchObject({ right: false, missed: before.deal.rival })
+})
+
+test('a miss costs one multiplier level, not the whole streak', () => {
+  const after = (streak: number) => {
+    const round = winStreak(start(1), streak)
+    return pick(round, wrongSlot(round), round.shownAt).streak
+  }
+  expect([4, 5, 9, 10, 12, 15, 23].map(after)).toEqual([0, 0, 0, 5, 5, 10, 10])
 })
 
 test('a right result shows for 1 s, ignores more picks, then a new rival comes', () => {
@@ -60,17 +68,17 @@ test('a wrong pick or a timeout shows for 2 s, to leave time to read the reason'
   expect(pick(wrong, rightSlot(first), 2999)).toEqual(wrong)
   expect(tick(wrong, 3000)).toMatchObject({ result: null, shownAt: 3000 })
 
-  const late = tick(first, 4000)
-  expect(tick(late, 5999)).toEqual(late)
-  expect(tick(late, 6000)).toMatchObject({ result: null, shownAt: 6000 })
+  const late = tick(first, 6000)
+  expect(tick(late, 7999)).toEqual(late)
+  expect(tick(late, 8000)).toMatchObject({ result: null, shownAt: 8000 })
 })
 
-test('a timeout scores 0 and resets the streak', () => {
-  const before = winStreak(start(1), 5)
-  const deadline = before.shownAt + 4000
-  expect(tick(before, deadline - 1).streak).toBe(5)
+test('a timeout scores 0 and costs the same as a wrong pick', () => {
+  const before = winStreak(start(1), 10)
+  const deadline = before.shownAt + 6000
+  expect(tick(before, deadline - 1).streak).toBe(10)
   const after = tick(before, deadline)
-  expect(after).toMatchObject({ score: before.score, streak: 0 })
+  expect(after).toMatchObject({ score: before.score, streak: 5 })
   expect(after.result).toMatchObject({ slot: null, right: false, missed: before.deal.rival })
   expect(pick(before, rightSlot(before), deadline)).toEqual(after)
 })
@@ -84,9 +92,9 @@ test('the clock counts picking time and stands still while a result shows', () =
   expect(clock(next, 2500)).toBe(1500)
   expect(clock(next, 3000)).toBe(2000)
 
-  const missed = tick(next, 6500) // Too slow, after the whole 4 s.
-  expect(clock(missed, 8000)).toBe(5500)
-  expect(clock(tick(missed, 8500), 8600)).toBe(5600)
+  const missed = tick(next, 8500) // Too slow, after the whole 6 s.
+  expect(clock(missed, 10_000)).toBe(7500)
+  expect(clock(tick(missed, 10_500), 10_600)).toBe(7600)
 })
 
 test('the pick at 60 s of picking time is refused, even during a pick', () => {
@@ -108,13 +116,13 @@ test('the phase and the time to pick follow the clock', () => {
   const shape = (round: Round) => [round.deal.rival.length, round.deal.heroes[0]!.length]
 
   expect(shape(playTo(19))).toEqual([1, 1])
-  expect(playTo(19).limit).toBe(4000)
+  expect(playTo(19).limit).toBe(6000)
   expect(shape(playTo(20))).toEqual([1, 2])
-  expect(playTo(39).limit).toBe(3000)
+  expect(playTo(39).limit).toBe(5000)
   expect(shape(playTo(40))).toEqual([2, 2])
-  expect(playTo(40).limit).toBe(5000)
-  expect(playTo(50).limit).toBe(4500)
-  expect(playTo(59).limit).toBeCloseTo(4050)
+  expect(playTo(40).limit).toBe(7000)
+  expect(playTo(50).limit).toBe(6500)
+  expect(playTo(59).limit).toBeCloseTo(6050)
 })
 
 test('the same seed and picks give the same round', () => {
@@ -140,7 +148,7 @@ test('counts what the score card needs', () => {
   const second = round.deal.rival[0]!
   round = tick(pick(round, wrongSlot(round), 2000 + 2000), 6000)
   const third = round.deal.rival[0]!
-  round = tick(round, 6000 + 4000)
+  round = tick(round, 6000 + 6000)
   // The timeout counts as a miss, but not towards the average pick time.
   expect(round).toMatchObject({ right: 1, total: 3, bestStreak: 1, averagePick: 1500 })
   expect(round.misses).toEqual({ [second]: 1, [third]: 1 })
